@@ -1,21 +1,13 @@
-const API_URL = "http://127.0.0.1:8000/api";
+const API_URL = "http://127.0.0";
 
 export async function apiRequest(path, options = {}) {
+  const accessToken = localStorage.getItem("accessToken");
+
   const response = await fetch(`${API_URL}${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
-      ...(options.headers || {}),
-    },
-  });
-
-  const API_URL = "http://127.0.0.1:8000/api";
-  
-export async function apiRequest(path, options = {}) {
-  const response = await fetch(`${API_URL}${path}`, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
       ...(options.headers || {}),
     },
   });
