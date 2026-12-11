@@ -1,20 +1,36 @@
 
+from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
-from .models import Organization
 
-class SignupSerializer(serializers.ModelSerializer):
-    password = serializers.CharField(write_only=True, min_length=8)
+User = get_user_model()
+
+
+class RegisterSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(
+        write_only=True,
+        validators=[validate_password]
+    )
 
     class Meta:
-        model = Organization
+        model = User
         fields = [
             "id",
-            "username",
             "email",
             "organization_name",
-            "phone",
-            "password"
+            "password",
         ]
+        read_only_fields = ["id"]
+
+    def validate_email(self, value):
+        return value.strip().lower()
+
+    def validate_organization_name(self, value):
+        return value.strip()
 
     def create(self, validated_data):
-        return Organization.objects.create_user(**validated_data)
+        password = validated_data.pop("password")
+        return User.objects.create_user(
+            password=password,
+            **validated_data
+        )

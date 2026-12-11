@@ -1,45 +1,57 @@
-import { useState } from "react";
 
-function OrganizationNameForm() {
-  const [name, setName] = useState("");
-
-  function handleSubmit(event) {
-    event.preventDefault();
-    alert("Organization: " + name);
-  }
-
-  return (
-    <form onSubmit={handleSubmit}>
-      <label>Organization name</label>
-      <input
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-      />
-      <button type="submit">Save</button>
-    </form>
-  );
-}
-
-const sampleEvents = ["Tech Meetup", "Career Fair", "Workshop"];
-
-function EventList() {
-  return (
-    <ul>
-      {sampleEvents.map((item) => (
-        <li key={item}>{item}</li>
-      ))}
-    </ul>
-  );
-}
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import LoginForm from "./components/LoginForm";
+import Signup from "./pages/Signup";
+import Dashboard from "./pages/Dashboard";
+import DashboardLayout from "./pages/DashboardLayout";
+import EventList from "./components/EventList";
+import CreateEvent from "./pages/CreateEvent";
+import ProtectedRoute from "./components/ProtectedRoute";
+import LandingPageBuilder from "./pages/LandingPageBuilder";
+import RegistrationFormBuilder from "./pages/RegistrationFormBuilder";
+import PublicEvent from "./pages/PublicEvent";
+import Participants from "./pages/Participants";
 
 function App() {
   return (
-    <main>
-      <h1>Event Platform</h1>
-      <p>Manage your events in one place.</p>
-      <OrganizationNameForm />
-      <EventList />
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route path="/login" element={<LoginForm />} />
+        <Route path="/signup" element={<Signup />} />
+
+        {/* Public event page - no login required */}
+        <Route path="/event/:slug" element={<PublicEvent />} />
+
+        {/* Organizer dashboard - login required */}
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <DashboardLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<Dashboard />} />
+          <Route path="events" element={<EventList />} />
+          <Route path="events/new" element={<CreateEvent />} />
+          <Route
+            path="events/:eventId/builder"
+            element={<LandingPageBuilder />}
+          />
+          <Route
+            path="events/:eventId/registration-builder"
+            element={<RegistrationFormBuilder />}
+          />
+          <Route
+            path="events/:eventId/participants"
+            element={<Participants />}
+          />
+        </Route>
+
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
